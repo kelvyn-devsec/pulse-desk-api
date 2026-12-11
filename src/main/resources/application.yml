@@ -1,0 +1,11 @@
+spring:
+    datasource:
+        username: postgres
+        password: postgres
+        url: CONFIGURAR DEPOIS
+        driver-class-name: org.postgresql.Driver 
+    application:
+        name: pulsedesk-api
+    jpa:
+        hibernate:
+            ddl-auto: update
