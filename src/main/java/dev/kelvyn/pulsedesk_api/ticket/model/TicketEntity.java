@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 import dev.kelvyn.pulsedesk_api.core.exception.custom.InvalidStateTransitionException;
 import dev.kelvyn.pulsedesk_api.customer.model.CustomerEntity;
 import dev.kelvyn.pulsedesk_api.technician.model.TechnicianEntity;
+import dev.kelvyn.pulsedesk_api.ticket.enums.TicketComplexityLevel;
 import dev.kelvyn.pulsedesk_api.ticket.enums.TicketStatus;
-import dev.kelvyn.pulsedesk_api.ticket.enums.TicketUrgencyLevel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -25,7 +25,7 @@ import lombok.*;
 @Table(name = "ticket")
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TicketEntity {
     @Id
@@ -37,6 +37,7 @@ public class TicketEntity {
     @Column(nullable = false, length = 255)
     private String title;
     private String description;
+    private boolean isCritical;
 
     @Column(name = "ticket_status", nullable = false)
     @Enumerated(value = EnumType.STRING)
@@ -45,7 +46,7 @@ public class TicketEntity {
 
     @Column(name = "ticket_urgency_level", nullable = false)
     @Enumerated(value = EnumType.STRING)
-    private TicketUrgencyLevel ticketUrgencyLevel;
+    private TicketComplexityLevel ticketComplexityLevel;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @Setter(value = AccessLevel.NONE)
@@ -62,12 +63,13 @@ public class TicketEntity {
     private TechnicianEntity technician;
 
     @Builder
-    public TicketEntity(String title, String description, TicketStatus ticketStatus, TicketUrgencyLevel ticketUrgencyLevel, CustomerEntity customer){
+    public TicketEntity(String title, String description, TicketComplexityLevel ticketComplexityLevel, CustomerEntity customer, boolean isCritical){
         this.title = title;
         this.description = description;
         this.ticketStatus = TicketStatus.CREATED;
-        this.ticketUrgencyLevel = ticketUrgencyLevel;
+        this.ticketComplexityLevel = ticketComplexityLevel;
         this.customer = customer;
+        this.isCritical = isCritical;
     }
 
     public void assignTo(TechnicianEntity technicianEntity){
@@ -76,22 +78,48 @@ public class TicketEntity {
         }
 
         if(this.ticketStatus != TicketStatus.CREATED){
-            throw new InvalidStateTransitionException("Não é possivel realizar a ação no estado atual");
+            throw new InvalidStateTransitionException("Só é possível atribuir um técnico a chamados recém-criados");
         }
 
         this.technician = technicianEntity;
         this.ticketStatus = TicketStatus.IN_PROGRESS;
     }
 
-    public void solvingProblem(){
-        if(this.ticketStatus == TicketStatus.IN_PROGRESS){
-            this.ticketStatus = TicketStatus.IN_RESOLUTION;
+    public void solvingProblem(TechnicianEntity technicianEntity){
+        validateAssignedTechnician(technicianEntity);
+
+        if(this.ticketStatus != TicketStatus.IN_PROGRESS){
+            throw new InvalidStateTransitionException("O chamado precisa estar em andamento para iniciar a resolução");
         }
+
+        this.ticketStatus = TicketStatus.IN_RESOLUTION;
     }
 
-    public void finishCall(){
-        if(this.ticketStatus == TicketStatus.IN_RESOLUTION){
-            this.ticketStatus = TicketStatus.FINISHED;
+    public void finishCall(TechnicianEntity technicianEntity){
+        validateAssignedTechnician(technicianEntity);
+
+        if(this.ticketStatus != TicketStatus.IN_RESOLUTION){
+            throw new InvalidStateTransitionException("O chamado precisa estar em resolução para ser finalizado");
+        }
+        
+        this.ticketStatus = TicketStatus.FINISHED;
+    }
+
+    public void pauseCall(){
+        
+    }
+
+    public void cancelCall(){
+        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CREATED){
+            throw new InvalidStateTransitionException("O chamado não pode ser cancelado pois acabou de ser criado ou já foi finalizado");
+        }
+
+        this.ticketStatus = TicketStatus.CANCELED;
+    }
+
+    public void validateAssignedTechnician(TechnicianEntity actor){
+        if(actor == null || !actor.equals(this.technician)){
+            throw new InvalidStateTransitionException("Somente o técnico atributo pode alterar o estado desse ticket!");
         }
     }
 

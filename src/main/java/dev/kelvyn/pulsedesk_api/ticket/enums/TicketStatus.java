@@ -4,5 +4,7 @@ public enum TicketStatus {
     CREATED,
     IN_PROGRESS,
     IN_RESOLUTION,
-    FINISHED
+    FINISHED,
+    PAUSED,
+    CANCELED
 }

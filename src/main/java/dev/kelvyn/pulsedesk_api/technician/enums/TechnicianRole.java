@@ -7,11 +7,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TechnicianRole {
 
-    JUNIOR_SUPPORT("1", false),
-    MID_SUPPORT("2", false),
-    SENIOR_SUPPORT("3", true),
-    LEAD_SUPPORT("4", true);
+    JUNIOR_SUPPORT(1, false),
+    MID_SUPPORT(2, false),
+    SENIOR_SUPPORT(3, true),
+    LEAD_SUPPORT(4, true);
     
-    private final String level;
+    private final Integer level;
     private final boolean canHandleCritical;
 }
