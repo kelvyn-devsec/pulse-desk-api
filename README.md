@@ -114,3 +114,5 @@ OPEN ──▶ IN_PROGRESS ──▶ RESOLVED ──▶ CLOSED
 **Kelvyn Gustavo Humanes**
 * **GitHub:** [@kelvyngustavohumanes](https://github.com/kelvyngustavohumanes)
 * **LinkedIn:** [Kelvyn Gustavo Humanes](https://www.linkedin.com/in/kelvyn-gustavo-humanes/)
+
+> Disclaimer: isso é uma solução para uma empresa ficticia.
