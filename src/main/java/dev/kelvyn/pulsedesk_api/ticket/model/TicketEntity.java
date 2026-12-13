@@ -41,10 +41,9 @@ public class TicketEntity {
 
     @Column(name = "ticket_status", nullable = false)
     @Enumerated(value = EnumType.STRING)
-    @Setter(value = AccessLevel.NONE)
     private TicketStatus ticketStatus;
 
-    @Column(name = "ticket_urgency_level", nullable = false)
+    @Column(name = "ticket_complexity_level", nullable = false)
     @Enumerated(value = EnumType.STRING)
     private TicketComplexityLevel ticketComplexityLevel;
 
@@ -77,6 +76,10 @@ public class TicketEntity {
             throw new IllegalArgumentException("O argumento não pode ser nulo");
         }
 
+        if(!technicianEntity.getTechnicianRole().canHandle(ticketComplexityLevel)){
+            throw new InvalidStateTransitionException("Esse técnico não pode lidar com a complexidade desse chamado devido a complexidade");
+        }
+
         if(this.ticketStatus != TicketStatus.CREATED){
             throw new InvalidStateTransitionException("Só é possível atribuir um técnico a chamados recém-criados");
         }
@@ -85,9 +88,7 @@ public class TicketEntity {
         this.ticketStatus = TicketStatus.IN_PROGRESS;
     }
 
-    public void solvingProblem(TechnicianEntity technicianEntity){
-        validateAssignedTechnician(technicianEntity);
-
+    public void solvingProblem(){
         if(this.ticketStatus != TicketStatus.IN_PROGRESS){
             throw new InvalidStateTransitionException("O chamado precisa estar em andamento para iniciar a resolução");
         }
@@ -95,9 +96,7 @@ public class TicketEntity {
         this.ticketStatus = TicketStatus.IN_RESOLUTION;
     }
 
-    public void finishCall(TechnicianEntity technicianEntity){
-        validateAssignedTechnician(technicianEntity);
-
+    public void finishCall(){
         if(this.ticketStatus != TicketStatus.IN_RESOLUTION){
             throw new InvalidStateTransitionException("O chamado precisa estar em resolução para ser finalizado");
         }
@@ -106,21 +105,31 @@ public class TicketEntity {
     }
 
     public void pauseCall(){
-        
+        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CREATED || this.ticketStatus == TicketStatus.CANCELED){
+            throw new InvalidStateTransitionException("O chamado não pode ser pausado pois já foi finalizado, cancelado ou acabou de ser criado.");
+        }
+
+        if(this.ticketStatus == TicketStatus.PAUSED){
+            throw new InvalidStateTransitionException("O chamado já está pausado");
+        }
+
+        this.ticketStatus = TicketStatus.PAUSED;
+    }
+
+    public void resumeCall(){
+        if (this.ticketStatus != TicketStatus.PAUSED) {
+            throw new InvalidStateTransitionException("O chamado precisa estar pausado para continuar com essa ação!");
+        }
+
+        this.ticketStatus = TicketStatus.IN_PROGRESS;
     }
 
     public void cancelCall(){
-        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CREATED){
-            throw new InvalidStateTransitionException("O chamado não pode ser cancelado pois acabou de ser criado ou já foi finalizado");
+        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CREATED || this.ticketStatus == TicketStatus.CANCELED){
+            throw new InvalidStateTransitionException("O chamado não pode ser cancelado pois já foi finalizado, cancelado ou acabou de ser criado.");
         }
 
         this.ticketStatus = TicketStatus.CANCELED;
-    }
-
-    public void validateAssignedTechnician(TechnicianEntity actor){
-        if(actor == null || !actor.equals(this.technician)){
-            throw new InvalidStateTransitionException("Somente o técnico atributo pode alterar o estado desse ticket!");
-        }
     }
 
     @PrePersist

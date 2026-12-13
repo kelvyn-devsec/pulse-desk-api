@@ -1,5 +1,6 @@
 package dev.kelvyn.pulsedesk_api.technician.enums;
 
+import dev.kelvyn.pulsedesk_api.ticket.enums.TicketComplexityLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -7,11 +8,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TechnicianRole {
 
-    JUNIOR_SUPPORT(1, false),
-    MID_SUPPORT(2, false),
-    SENIOR_SUPPORT(3, true),
-    LEAD_SUPPORT(4, true);
+    JUNIOR_SUPPORT(1),
+    MID_SUPPORT(2),
+    SENIOR_SUPPORT(3),
+    LEAD_SUPPORT(4);
     
     private final Integer level;
-    private final boolean canHandleCritical;
+
+    public boolean canHandle(TicketComplexityLevel complexityLevel){
+        if(this.level >= complexityLevel.getLevel()){
+            return true;
+        }
+        return false;
+    }
 }
