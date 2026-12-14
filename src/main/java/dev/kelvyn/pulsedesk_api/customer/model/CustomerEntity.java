@@ -4,9 +4,12 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+import dev.kelvyn.pulsedesk_api.customer.enums.CustomerStatus;
 import dev.kelvyn.pulsedesk_api.ticket.model.TicketEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -43,6 +46,10 @@ public class CustomerEntity {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false, name = "customer_status")
+    @Enumerated(value = EnumType.STRING)
+    private CustomerStatus customerStatus;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     @Setter(value = AccessLevel.NONE)
     private LocalDate createdAt;
@@ -50,6 +57,10 @@ public class CustomerEntity {
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     @Setter(value = AccessLevel.NONE)
     private Set<TicketEntity> tickets = new HashSet<>();
+
+    /*
+    metódos aqui
+    */
 
     @Builder
     public CustomerEntity(String name, Integer age, String local, String cpf, String email, String password){

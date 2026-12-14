@@ -23,8 +23,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "ticket")
-@Getter
 @Setter
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TicketEntity {
@@ -34,13 +34,18 @@ public class TicketEntity {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, length = 100)
     private String title;
+
+    @Column(nullable = false, length = 2000)
     private String description;
+
+    @Column(nullable = false)
     private boolean isCritical;
 
     @Column(name = "ticket_status", nullable = false)
     @Enumerated(value = EnumType.STRING)
+    @Setter(value = AccessLevel.NONE)
     private TicketStatus ticketStatus;
 
     @Column(name = "ticket_complexity_level", nullable = false)
@@ -60,16 +65,6 @@ public class TicketEntity {
     @JoinColumn(name = "technician_id")
     @Setter(value = AccessLevel.NONE)
     private TechnicianEntity technician;
-
-    @Builder
-    public TicketEntity(String title, String description, TicketComplexityLevel ticketComplexityLevel, CustomerEntity customer, boolean isCritical){
-        this.title = title;
-        this.description = description;
-        this.ticketStatus = TicketStatus.CREATED;
-        this.ticketComplexityLevel = ticketComplexityLevel;
-        this.customer = customer;
-        this.isCritical = isCritical;
-    }
 
     public void assignTo(TechnicianEntity technicianEntity){
         if(technicianEntity == null){
@@ -125,11 +120,40 @@ public class TicketEntity {
     }
 
     public void cancelCall(){
-        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CREATED || this.ticketStatus == TicketStatus.CANCELED){
-            throw new InvalidStateTransitionException("O chamado não pode ser cancelado pois já foi finalizado, cancelado ou acabou de ser criado.");
+        if(this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CANCELED){
+            throw new InvalidStateTransitionException("O chamado não pode ser cancelado pois já foi finalizado ou cancelado.");
         }
 
         this.ticketStatus = TicketStatus.CANCELED;
+    }
+
+    public void changeComplexityLevel(TicketComplexityLevel complexityLevel){
+        if(this.ticketStatus.equals(TicketStatus.CANCELED) || this.ticketStatus.equals(TicketStatus.FINISHED)){
+            throw new InvalidStateTransitionException("Não é possivel mudar o nível de complexidade de registros que já forma finalizados ou cancelados");
+        }
+
+        if(this.technician == null){
+            this.ticketComplexityLevel = complexityLevel;
+        }
+
+        if(this.technician.getTechnicianRole().getLevel() <= complexityLevel.getLevel()){
+            this.technician = null;
+            this.ticketComplexityLevel = complexityLevel;
+            pauseCall();
+        }
+        else{
+            this.ticketComplexityLevel = complexityLevel;
+        }
+    }
+
+    @Builder
+    public TicketEntity(String title, String description, TicketComplexityLevel ticketComplexityLevel, CustomerEntity customer, boolean isCritical){
+        this.title = title;
+        this.description = description;
+        this.ticketStatus = TicketStatus.CREATED;
+        this.ticketComplexityLevel = ticketComplexityLevel;
+        this.customer = customer;
+        this.isCritical = isCritical;
     }
 
     @PrePersist
