@@ -3,11 +3,7 @@ package dev.kelvyn.pulsedesk_api.technician.dto;
 import java.time.LocalDate;
 
 import dev.kelvyn.pulsedesk_api.technician.enums.TechnicianRole;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Builder
 @Setter
