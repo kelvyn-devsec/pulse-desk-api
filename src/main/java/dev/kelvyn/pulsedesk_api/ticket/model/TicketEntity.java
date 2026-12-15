@@ -42,7 +42,7 @@ public class TicketEntity {
     private String description;
 
     @Column(nullable = false)
-    private boolean isCritical;
+    private Boolean isCritical;
 
     @Column(name = "ticket_status", nullable = false)
     @Enumerated(value = EnumType.STRING)

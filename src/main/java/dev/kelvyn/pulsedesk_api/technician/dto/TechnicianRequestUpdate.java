@@ -25,4 +25,6 @@ public class TechnicianRequestUpdate {
 
     @Email(message = "O e-mail informado é inválido")
     private String email;
+
+    private String password;
 }

@@ -2,6 +2,7 @@ package dev.kelvyn.pulsedesk_api.technician.mapper;
 
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.MappingConstants.ComponentModel;
@@ -15,9 +16,11 @@ import dev.kelvyn.pulsedesk_api.technician.model.TechnicianEntity;
 public interface TechnicianMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "tickets", ignore = true)
     void createTechnician(TechnicianRequestCreate request, @MappingTarget TechnicianEntity technician);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "tickets", ignore = true)
     void updateTechnician(TechnicianRequestUpdate request, @MappingTarget TechnicianEntity technician);
 
     TechnicianResponse toResponse(TechnicianEntity technician);

@@ -35,23 +35,19 @@ public class TechnicianEntity {
 
     @Column(nullable = false)
     private String name;
-
     @Column(nullable = false)
     private Integer age;
+    @Column(nullable = false)
+    private String local;
 
     @Column(nullable = false)
     @Enumerated(value = EnumType.STRING)
     private TechnicianRole technicianRole;
-    
-    @Column(nullable = false)
-    private String local;
 
     @Column(nullable = false, unique = true, length = 11)
     private String cpf;
-    
     @Column(nullable = false, unique = true)
     private String email;
-
     @Column(nullable = false)
     private String password;
 

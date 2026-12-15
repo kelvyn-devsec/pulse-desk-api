@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import dev.kelvyn.pulsedesk_api.customer.enums.CustomerStatus;
 import dev.kelvyn.pulsedesk_api.ticket.model.TicketEntity;
 import jakarta.persistence.Column;
@@ -15,7 +17,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.*;
 
@@ -52,6 +53,7 @@ public class CustomerEntity {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     @Setter(value = AccessLevel.NONE)
+    @CreationTimestamp
     private LocalDate createdAt;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
@@ -70,12 +72,5 @@ public class CustomerEntity {
         this.cpf = cpf;
         this.email = email;
         this.password = password;
-    }
-
-    @PrePersist
-    private void prePersist(){
-        if(this.createdAt == null){
-            this.createdAt = LocalDate.now();
-        }
     }
 }
