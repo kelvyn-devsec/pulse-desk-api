@@ -24,6 +24,5 @@ public class TicketRequestUpdate {
 
     private TicketComplexityLevel ticketComplexityLevel;
 
-    @Size(min = 50, max = 2000, message = "Precisamos que a descrição tenha entre 50 e 255 caracteres")
     private Long technicianId;
 }

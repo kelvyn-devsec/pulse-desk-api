@@ -16,8 +16,7 @@ import dev.kelvyn.pulsedesk_api.customer.model.CustomerEntity;
 public interface CustomerMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "tickets", ignore = true)
-    void createCustomer(CustomerRequestCreate request, @MappingTarget CustomerEntity customer);
+    CustomerEntity createCustomer(CustomerRequestCreate request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "tickets", ignore = true)

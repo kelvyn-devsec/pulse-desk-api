@@ -16,8 +16,7 @@ import dev.kelvyn.pulsedesk_api.technician.model.TechnicianEntity;
 public interface TechnicianMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    @Mapping(target = "tickets", ignore = true)
-    void createTechnician(TechnicianRequestCreate request, @MappingTarget TechnicianEntity technician);
+    TechnicianEntity createTechnician(TechnicianRequestCreate request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "tickets", ignore = true)

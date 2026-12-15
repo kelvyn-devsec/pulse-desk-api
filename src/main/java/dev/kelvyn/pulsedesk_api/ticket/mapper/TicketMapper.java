@@ -16,7 +16,8 @@ import dev.kelvyn.pulsedesk_api.ticket.model.TicketEntity;
 public interface TicketMapper {
     
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void createTicket(TicketRequestCreate request, @MappingTarget TicketEntity ticket);
+    @Mapping(target = "customer", ignore = true)
+    TicketEntity createTicket(TicketRequestCreate request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateTicket(TicketRequestUpdate request, @MappingTarget TicketEntity ticket);

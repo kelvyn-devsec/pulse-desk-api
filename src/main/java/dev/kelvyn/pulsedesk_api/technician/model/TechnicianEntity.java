@@ -57,7 +57,6 @@ public class TechnicianEntity {
     private LocalDate createdAt;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "technician")
-    @Setter(value = AccessLevel.NONE)
     private Set<TicketEntity> tickets = new HashSet<>();
 
     @Builder

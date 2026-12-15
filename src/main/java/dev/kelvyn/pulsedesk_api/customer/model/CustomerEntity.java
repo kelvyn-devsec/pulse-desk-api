@@ -6,6 +6,7 @@ import java.util.Set;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import dev.kelvyn.pulsedesk_api.core.exception.custom.InvalidStateTransitionException;
 import dev.kelvyn.pulsedesk_api.customer.enums.CustomerStatus;
 import dev.kelvyn.pulsedesk_api.ticket.model.TicketEntity;
 import jakarta.persistence.Column;
@@ -57,12 +58,7 @@ public class CustomerEntity {
     private LocalDate createdAt;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
-    @Setter(value = AccessLevel.NONE)
     private Set<TicketEntity> tickets = new HashSet<>();
-
-    /*
-    metódos aqui
-    */
 
     @Builder
     public CustomerEntity(String name, Integer age, String local, String cpf, String email, String password){
@@ -72,5 +68,12 @@ public class CustomerEntity {
         this.cpf = cpf;
         this.email = email;
         this.password = password;
+    }
+
+    void updateCustomerStatus(CustomerStatus status){
+        if(status == this.customerStatus){
+            throw new InvalidStateTransitionException("O status já é: " + status.name());
+        }
+        this.customerStatus = status;
     }
 }

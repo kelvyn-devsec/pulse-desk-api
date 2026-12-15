@@ -51,7 +51,6 @@ public class TicketEntity {
 
     @Column(name = "ticket_complexity_level", nullable = false)
     @Enumerated(value = EnumType.STRING)
-    @Setter(value = AccessLevel.NONE)
     private TicketComplexityLevel ticketComplexityLevel;
 
     @Column(name = "created_at", nullable = false, updatable = false)
