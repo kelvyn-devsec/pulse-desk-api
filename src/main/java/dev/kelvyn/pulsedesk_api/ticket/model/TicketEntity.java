@@ -60,12 +60,10 @@ public class TicketEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
-    @Setter(value = AccessLevel.NONE)
     private CustomerEntity customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "technician_id")
-    @Setter(value = AccessLevel.NONE)
     private TechnicianEntity technician;
 
     public void assignTo(TechnicianEntity technicianEntity){

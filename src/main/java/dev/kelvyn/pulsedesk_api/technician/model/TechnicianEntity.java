@@ -39,6 +39,8 @@ public class TechnicianEntity {
     private Integer age;
     @Column(nullable = false)
     private String local;
+    @Column(nullable = false)
+    private Boolean active;
 
     @Column(nullable = false)
     @Enumerated(value = EnumType.STRING)
@@ -68,5 +70,6 @@ public class TechnicianEntity {
         this.cpf = cpf;
         this.email = email;
         this.password = password;
+        this.active = true;
     }
 }

@@ -20,6 +20,8 @@ public interface TicketMapper {
     TicketEntity createTicket(TicketRequestCreate request);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "technician", ignore = true)
+    @Mapping(target = "customer", ignore = true)
     void updateTicket(TicketRequestUpdate request, @MappingTarget TicketEntity ticket);
 
     @Mapping(target = "technicianId", ignore = true)

@@ -1,7 +1,6 @@
 package dev.kelvyn.pulsedesk_api.ticket.dto;
 
 import dev.kelvyn.pulsedesk_api.ticket.enums.TicketComplexityLevel;
-import dev.kelvyn.pulsedesk_api.ticket.enums.TicketStatus;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -19,8 +18,6 @@ public class TicketRequestUpdate {
     private String description;
 
     private Boolean isCritical;
-
-    private TicketStatus ticketStatus;
 
     private TicketComplexityLevel ticketComplexityLevel;
 

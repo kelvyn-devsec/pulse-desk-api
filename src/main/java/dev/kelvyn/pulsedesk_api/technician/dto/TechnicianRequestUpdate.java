@@ -20,6 +20,8 @@ public class TechnicianRequestUpdate {
 
     private String local;
 
+    private Boolean active;
+
     @CPF
     private String cpf;
 
