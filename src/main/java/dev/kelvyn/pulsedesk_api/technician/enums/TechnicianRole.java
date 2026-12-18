@@ -16,9 +16,6 @@ public enum TechnicianRole {
     private final Integer level;
 
     public boolean canHandle(TicketComplexityLevel complexityLevel){
-        if(this.level >= complexityLevel.getLevel()){
-            return true;
-        }
-        return false;
+        return complexityLevel != null && this.level >= complexityLevel.getLevel();
     }
 }

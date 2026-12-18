@@ -1,11 +1,10 @@
 package dev.kelvyn.pulsedesk_api.ticket.model;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
 import dev.kelvyn.pulsedesk_api.core.exception.custom.InvalidStateTransitionException;
-import dev.kelvyn.pulsedesk_api.customer.enums.CustomerStatus;
 import dev.kelvyn.pulsedesk_api.customer.model.CustomerEntity;
 import dev.kelvyn.pulsedesk_api.technician.model.TechnicianEntity;
 import dev.kelvyn.pulsedesk_api.ticket.enums.TicketComplexityLevel;
@@ -21,33 +20,38 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "ticket")
-@Setter
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TicketEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Setter(value = AccessLevel.NONE)
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Setter
     @Column(nullable = false, length = 100)
     private String title;
 
+    @Setter
     @Column(nullable = false, length = 2000)
     private String description;
 
+    @Setter
     @Column(nullable = false)
     private Boolean isCritical;
 
     @Column(name = "ticket_status", nullable = false)
     @Enumerated(value = EnumType.STRING)
-    @Setter(value = AccessLevel.NONE)
     private TicketStatus ticketStatus;
 
     @Column(name = "ticket_complexity_level", nullable = false)
@@ -55,9 +59,8 @@ public class TicketEntity {
     private TicketComplexityLevel ticketComplexityLevel;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    @Setter(value = AccessLevel.NONE)
     @CreationTimestamp
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
@@ -67,30 +70,26 @@ public class TicketEntity {
     @JoinColumn(name = "technician_id")
     private TechnicianEntity technician;
 
+    @Builder
+    public TicketEntity(String title, String description, TicketComplexityLevel ticketComplexityLevel, CustomerEntity customer, Boolean isCritical){
+        this.title = title;
+        this.description = description;
+        this.ticketStatus = TicketStatus.CREATED;
+        this.ticketComplexityLevel = ticketComplexityLevel;
+        this.customer = customer;
+        this.isCritical = isCritical;
+    }
+
     public void assignTo(TechnicianEntity technicianEntity){
-        if(this.ticketStatus == TicketStatus.IN_PROGRESS){
-            throw new InvalidStateTransitionException("Esse chamado já está em andamento");
+        boolean canAssign = this.ticketStatus == TicketStatus.CREATED
+            || (this.ticketStatus == TicketStatus.PAUSED && this.technician == null);
+
+        if(!canAssign){
+            throw new InvalidStateTransitionException("Só é possível atribuir um técnico a chamados recém-criados ou pausados sem técnico");
         }
 
-        if(this.ticketStatus != TicketStatus.CREATED){
-            throw new InvalidStateTransitionException("Só é possível atribuir um técnico a chamados recém-criados");
-        }
-
-        if(!this.customer.getCustomerStatus().equals(CustomerStatus.ACTIVE)){
-            throw new InvalidStateTransitionException("O Cliente não é permitido fazer chamados");
-        }
-
-        if(technicianEntity == null){
-            throw new IllegalArgumentException("O argumento não pode ser nulo");
-        }
-
-        if(!Boolean.TRUE.equals(technicianEntity.getActive())){
-            throw new InvalidStateTransitionException("O técnico não está ativo no momento");
-        }
-
-        if(!technicianEntity.getTechnicianRole().canHandle(this.ticketComplexityLevel)){
-            throw new InvalidStateTransitionException("Esse técnico não pode lidar com a complexidade desse chamado devido a complexidade");
-        }
+        validateActiveCustomer();
+        validateTechnician(technicianEntity);
 
         this.technician = technicianEntity;
         this.ticketStatus = TicketStatus.IN_PROGRESS;
@@ -116,7 +115,7 @@ public class TicketEntity {
         if(this.ticketStatus != TicketStatus.IN_RESOLUTION){
             throw new InvalidStateTransitionException("O chamado precisa estar em resolução para ser finalizado");
         }
-        
+
         this.ticketStatus = TicketStatus.FINISHED;
     }
 
@@ -132,31 +131,24 @@ public class TicketEntity {
         this.ticketStatus = TicketStatus.PAUSED;
     }
 
-    public void resumeCall(TechnicianEntity technicianEntity){
+    public void resumeCall(){
         if(this.ticketStatus == TicketStatus.IN_PROGRESS){
             throw new InvalidStateTransitionException("O chamado já está em andamento");
         }
 
-        if (this.ticketStatus != TicketStatus.PAUSED) {
-            throw new InvalidStateTransitionException("O chamado precisa estar pausado para continuar com essa ação!");
+        if(this.ticketStatus != TicketStatus.PAUSED){
+            throw new InvalidStateTransitionException("O chamado precisa estar pausado para continuar com essa ação");
         }
 
-        if(technicianEntity == null){
-            throw new InvalidStateTransitionException("É necessário atribuir um técnico para prosseguir com essa ação.");
+        if(this.technician == null){
+            throw new InvalidStateTransitionException("É necessário atribuir um técnico antes de retomar esse chamado");
         }
 
-        if(!technicianEntity.getTechnicianRole().canHandle(this.ticketComplexityLevel)){
-            throw new InvalidStateTransitionException("O técnico precisa ser qualificado para poder atender esse chamado!");
-        }
+        validateActiveCustomer();
+        validateTechnician(this.technician);
 
-        if(!Boolean.TRUE.equals(technicianEntity.getActive())){
-            throw new InvalidStateTransitionException("Precisa ser um técnico ativo!");
-        }
-
-        this.technician = technicianEntity;
         this.ticketStatus = TicketStatus.IN_PROGRESS;
     }
-
 
     public void cancelCall(){
         if(this.ticketStatus == TicketStatus.CANCELED){
@@ -171,40 +163,45 @@ public class TicketEntity {
     }
 
     public void changeComplexityLevel(TicketComplexityLevel complexityLevel){
-        if(this.ticketStatus == TicketStatus.CANCELED || this.ticketStatus == TicketStatus.FINISHED){
-            throw new InvalidStateTransitionException("Não é possivel mudar o nível de complexidade de registros que já forma finalizados ou cancelados");
+        if(isClosed()){
+            throw new InvalidStateTransitionException("Não é possível mudar o nível de complexidade de chamados finalizados ou cancelados");
         }
 
         if(complexityLevel == null){
             throw new IllegalArgumentException("O nível de complexidade não pode ser nulo");
         }
 
-        if(this.technician == null){
-            this.ticketComplexityLevel = complexityLevel;
-            return;
-        }
+        this.ticketComplexityLevel = complexityLevel;
 
-        if(!this.technician.getTechnicianRole().canHandle(complexityLevel)){
-            // não entendi a correção do changeComplexityLevel que tu sugeriu, a regra para mim tá certa, se a level da complexidade for maior que a do tecnico, a gente tem que tirar ele não?
+        if(this.technician != null && !this.technician.canHandle(complexityLevel)){
             if(this.ticketStatus != TicketStatus.PAUSED){
                 pauseCall();
             }
-
             this.technician = null;
-            this.ticketComplexityLevel = complexityLevel;
-        }
-        else{
-            this.ticketComplexityLevel = complexityLevel;
         }
     }
 
-    @Builder
-    public TicketEntity(String title, String description, TicketComplexityLevel ticketComplexityLevel, CustomerEntity customer, boolean isCritical){
-        this.title = title;
-        this.description = description;
-        this.ticketStatus = TicketStatus.CREATED;
-        this.ticketComplexityLevel = ticketComplexityLevel;
-        this.customer = customer;
-        this.isCritical = isCritical;
+    public boolean isClosed(){
+        return this.ticketStatus == TicketStatus.FINISHED || this.ticketStatus == TicketStatus.CANCELED;
+    }
+
+    private void validateActiveCustomer(){
+        if(this.customer == null || !this.customer.isActive()){
+            throw new InvalidStateTransitionException("O cliente não está ativo para essa operação");
+        }
+    }
+
+    private void validateTechnician(TechnicianEntity technicianEntity){
+        if(technicianEntity == null){
+            throw new IllegalArgumentException("O técnico não pode ser nulo");
+        }
+
+        if(!technicianEntity.isActive()){
+            throw new InvalidStateTransitionException("O técnico não está ativo no momento");
+        }
+
+        if(!technicianEntity.canHandle(this.ticketComplexityLevel)){
+            throw new InvalidStateTransitionException("Esse técnico não tem nível para lidar com a complexidade desse chamado");
+        }
     }
 }
