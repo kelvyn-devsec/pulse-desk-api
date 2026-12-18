@@ -24,7 +24,7 @@ public interface TicketMapper {
     @Mapping(target = "customer", ignore = true)
     void updateTicket(TicketRequestUpdate request, @MappingTarget TicketEntity ticket);
 
-    @Mapping(target = "technicianId", ignore = true)
-    @Mapping(target = "customerId", ignore = true)
+    @Mapping(target = "technicianId", source = "technician.id")
+    @Mapping(target = "customerId", source = "customer.id")
     TicketResponse toResponse(TicketEntity ticketEntity);
 }

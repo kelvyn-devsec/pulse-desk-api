@@ -68,9 +68,10 @@ public class CustomerEntity {
         this.cpf = cpf;
         this.email = email;
         this.password = password;
+        this.customerStatus = CustomerStatus.ACTIVE;
     }
 
-    void updateCustomerStatus(CustomerStatus status){
+    public void updateCustomerStatus(CustomerStatus status){
         if(status == this.customerStatus){
             throw new InvalidStateTransitionException("O status já é: " + status.name());
         }

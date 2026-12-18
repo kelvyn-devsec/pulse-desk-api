@@ -64,8 +64,8 @@ public class TicketController {
     }
 
     @PatchMapping("/{id}/resume")
-    public TicketResponse resumeTicket(@PathVariable Long id) {
-        return ticketService.resumeTicket(id);
+    public TicketResponse resumeTicket(@PathVariable Long id, @RequestBody TicketRequestUpdate request) {
+        return ticketService.resumeTicket(id, request);
     }
     
     @PatchMapping("/{id}/cancel")

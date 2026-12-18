@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 
 import dev.kelvyn.pulsedesk_api.core.exception.custom.InvalidStateTransitionException;
+import dev.kelvyn.pulsedesk_api.customer.enums.CustomerStatus;
 import dev.kelvyn.pulsedesk_api.customer.model.CustomerEntity;
 import dev.kelvyn.pulsedesk_api.technician.model.TechnicianEntity;
 import dev.kelvyn.pulsedesk_api.ticket.enums.TicketComplexityLevel;
@@ -75,8 +76,16 @@ public class TicketEntity {
             throw new InvalidStateTransitionException("Só é possível atribuir um técnico a chamados recém-criados");
         }
 
+        if(!this.customer.getCustomerStatus().equals(CustomerStatus.ACTIVE)){
+            throw new InvalidStateTransitionException("O Cliente não é permitido fazer chamados");
+        }
+
         if(technicianEntity == null){
             throw new IllegalArgumentException("O argumento não pode ser nulo");
+        }
+
+        if(!Boolean.TRUE.equals(technicianEntity.getActive())){
+            throw new InvalidStateTransitionException("O técnico não está ativo no momento");
         }
 
         if(!technicianEntity.getTechnicianRole().canHandle(this.ticketComplexityLevel)){
@@ -123,7 +132,7 @@ public class TicketEntity {
         this.ticketStatus = TicketStatus.PAUSED;
     }
 
-    public void resumeCall(){
+    public void resumeCall(TechnicianEntity technicianEntity){
         if(this.ticketStatus == TicketStatus.IN_PROGRESS){
             throw new InvalidStateTransitionException("O chamado já está em andamento");
         }
@@ -132,8 +141,22 @@ public class TicketEntity {
             throw new InvalidStateTransitionException("O chamado precisa estar pausado para continuar com essa ação!");
         }
 
+        if(technicianEntity == null){
+            throw new InvalidStateTransitionException("É necessário atribuir um técnico para prosseguir com essa ação.");
+        }
+
+        if(!technicianEntity.getTechnicianRole().canHandle(this.ticketComplexityLevel)){
+            throw new InvalidStateTransitionException("O técnico precisa ser qualificado para poder atender esse chamado!");
+        }
+
+        if(!Boolean.TRUE.equals(technicianEntity.getActive())){
+            throw new InvalidStateTransitionException("Precisa ser um técnico ativo!");
+        }
+
+        this.technician = technicianEntity;
         this.ticketStatus = TicketStatus.IN_PROGRESS;
     }
+
 
     public void cancelCall(){
         if(this.ticketStatus == TicketStatus.CANCELED){
@@ -161,7 +184,8 @@ public class TicketEntity {
             return;
         }
 
-        if(this.technician.getTechnicianRole().getLevel() <= complexityLevel.getLevel()){
+        if(!this.technician.getTechnicianRole().canHandle(complexityLevel)){
+            // não entendi a correção do changeComplexityLevel que tu sugeriu, a regra para mim tá certa, se a level da complexidade for maior que a do tecnico, a gente tem que tirar ele não?
             if(this.ticketStatus != TicketStatus.PAUSED){
                 pauseCall();
             }
