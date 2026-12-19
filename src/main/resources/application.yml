@@ -1,8 +1,10 @@
 spring:
+    config:
+        import: optional:file:.env[.properties]
     datasource:
-        username: postgres
-        password: postgres
-        url: CONFIGURAR DEPOIS
+        url: ${DB_URL}
+        username: ${DB_USERNAME:postgres}       
+        password: ${DB_PASSWORD}
         driver-class-name: org.postgresql.Driver 
     application:
         name: pulsedesk-api

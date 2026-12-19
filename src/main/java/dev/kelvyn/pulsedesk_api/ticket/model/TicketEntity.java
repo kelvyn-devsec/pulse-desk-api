@@ -20,12 +20,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "ticket")
@@ -115,6 +110,9 @@ public class TicketEntity {
         if(this.ticketStatus != TicketStatus.IN_RESOLUTION){
             throw new InvalidStateTransitionException("O chamado precisa estar em resolução para ser finalizado");
         }
+
+        validateActiveCustomer();
+        validateTechnician(this.technician);
 
         this.ticketStatus = TicketStatus.FINISHED;
     }

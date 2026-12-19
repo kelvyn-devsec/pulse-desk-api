@@ -105,7 +105,7 @@ class TicketEntityTest {
 
         assertThrows(InvalidStateTransitionException.class, () -> ticket.assignTo(inactiveTech));
 
-        ticket.getCustomer().updateCustomerStatus(CustomerStatus.SUSPENDED);
+        ticket.getCustomer().updateStatus(CustomerStatus.SUSPENDED);
         TechnicianEntity activeTech = newTechnician(TechnicianRole.SENIOR_SUPPORT);
         assertThrows(InvalidStateTransitionException.class, () -> ticket.assignTo(activeTech));
     }

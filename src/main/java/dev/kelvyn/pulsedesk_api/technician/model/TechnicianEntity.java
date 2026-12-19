@@ -21,11 +21,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "technician")
@@ -58,6 +54,7 @@ public class TechnicianEntity {
     private TechnicianRole technicianRole;
 
     @Column(nullable = false, unique = true, length = 11)
+    @Setter
     private String cpf;
 
     @Setter
@@ -81,14 +78,10 @@ public class TechnicianEntity {
         this.age = age;
         this.technicianRole = technicianRole;
         this.local = local;
-        this.cpf = normalizeCpf(cpf);
+        this.cpf = cpf;
         this.email = email;
         this.password = password;
         this.active = true;
-    }
-
-    public void setCpf(String cpf){
-        this.cpf = normalizeCpf(cpf);
     }
 
     public boolean isActive(){
@@ -123,9 +116,5 @@ public class TechnicianEntity {
         }
 
         this.technicianRole = newRole;
-    }
-
-    private static String normalizeCpf(String cpf){
-        return cpf == null ? null : cpf.replaceAll("\\D", "");
     }
 }

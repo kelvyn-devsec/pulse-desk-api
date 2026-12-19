@@ -76,21 +76,17 @@ public class CustomerEntity {
         this.name = name;
         this.age = age;
         this.local = local;
-        this.cpf = normalizeCpf(cpf);
+        this.cpf = cpf;
         this.email = email;
         this.password = password;
         this.customerStatus = CustomerStatus.ACTIVE;
-    }
-
-    public void setCpf(String cpf){
-        this.cpf = normalizeCpf(cpf);
     }
 
     public boolean isActive(){
         return this.customerStatus == CustomerStatus.ACTIVE;
     }
 
-    public void updateCustomerStatus(CustomerStatus status){
+    public void updateStatus(CustomerStatus status){
         if(status == null){
             throw new IllegalArgumentException("O status do cliente não pode ser nulo");
         }
@@ -104,9 +100,5 @@ public class CustomerEntity {
         }
 
         this.customerStatus = status;
-    }
-
-    private static String normalizeCpf(String cpf){
-        return cpf == null ? null : cpf.replaceAll("\\D", "");
     }
 }
